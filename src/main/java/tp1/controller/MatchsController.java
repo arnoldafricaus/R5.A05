@@ -1,10 +1,12 @@
-﻿package tp1.controller;
+package tp1.controller;
 
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,5 +38,29 @@ public class MatchsController {
     @PostMapping("/add")
     public Matchs addMatch(@RequestBody Matchs match) {
         return matchsRepository.save(match);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Matchs> updateMatch(@PathVariable Integer id, @RequestBody Matchs details) {
+        Optional<Matchs> optionalMatch = matchsRepository.findById(id);
+        if (optionalMatch.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Matchs match = optionalMatch.get();
+        match.setDateHeure(details.getDateHeure());
+        match.setNomEquipeAdverse(details.getNomEquipeAdverse());
+        match.setLieu(details.getLieu());
+        match.setAdresse(details.getAdresse());
+        match.setResultat(details.getResultat());
+        return ResponseEntity.ok(matchsRepository.save(match));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteMatch(@PathVariable Integer id) {
+        if (!matchsRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        matchsRepository.deleteById(id);
+        return ResponseEntity.ok().build();
     }
 }
