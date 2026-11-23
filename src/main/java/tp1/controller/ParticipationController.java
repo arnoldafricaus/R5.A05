@@ -2,6 +2,7 @@ package tp1.controller;
 
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,6 +58,7 @@ public class ParticipationController {
     }
 
     @PostMapping("/add")
+    @PreAuthorize("hasRole('COACH')")
     public ResponseEntity<Participation> addParticipation(@RequestBody Participation participation) {
         if (!resolveRelations(participation, participation)) {
             return ResponseEntity.badRequest().build();
@@ -65,6 +67,7 @@ public class ParticipationController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('COACH')")
     public ResponseEntity<Participation> updateParticipation(
             @PathVariable Integer id, @RequestBody Participation details) {
         Optional<Participation> optionalParticipation = participationRepository.findById(id);
@@ -84,6 +87,7 @@ public class ParticipationController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('COACH')")
     public ResponseEntity<Void> deleteParticipation(@PathVariable Integer id) {
         if (!participationRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
