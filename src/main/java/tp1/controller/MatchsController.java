@@ -2,6 +2,7 @@ package tp1.controller;
 
 import java.util.Optional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,11 +37,13 @@ public class MatchsController {
     }
 
     @PostMapping("/add")
+    @PreAuthorize("hasRole('COACH')")
     public Matchs addMatch(@RequestBody Matchs match) {
         return matchsRepository.save(match);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('COACH')")
     public ResponseEntity<Matchs> updateMatch(@PathVariable Integer id, @RequestBody Matchs details) {
         Optional<Matchs> optionalMatch = matchsRepository.findById(id);
         if (optionalMatch.isEmpty()) {
@@ -56,6 +59,7 @@ public class MatchsController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('COACH')")
     public ResponseEntity<Void> deleteMatch(@PathVariable Integer id) {
         if (!matchsRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
